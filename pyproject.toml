@@ -152,7 +152,7 @@ run.source = [
 ]
 run.omit = [
   # Only used for type checking, never imported at runtime.
-  "*/tests/settings_mypy.py"
+  "*/tests/settings_mypy.py",
 ]
 run.branch = true
 run.data_file = ".coverage/cov"
