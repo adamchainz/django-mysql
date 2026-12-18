@@ -617,7 +617,6 @@ class MySQLCache(BaseDatabaseCache):
         db = router.db_for_write(self.cache_model_class)
         table = connections[db].ops.quote_name(self._table)
 
-        num_deleted: int
         with connections[db].cursor() as cursor:
             # First, try just deleting expired keys
             num_deleted = cursor.execute(
@@ -633,7 +632,7 @@ class MySQLCache(BaseDatabaseCache):
             num = cursor.fetchone()[0]
 
             if num < self._max_entries:
-                return num_deleted
+                return cast(int, num_deleted)
 
             # Now do a key-based cull
             if self._cull_frequency == 0:
@@ -652,4 +651,4 @@ class MySQLCache(BaseDatabaseCache):
                        WHERE cache_key < %s""",
                     (max_key,),
                 )
-            return num_deleted
+            return cast(int, num_deleted)
