@@ -5,6 +5,9 @@ Changelog
 Unreleased
 ----------
 
+* Fix ``ListCharField`` and ``SetCharField`` to clone their ``base_field`` in ``deconstruct()``.
+  This makes sure we can free memory after migrations run.
+
 * Drop Python 3.10 support.
 
 * Support Python 3.15.
