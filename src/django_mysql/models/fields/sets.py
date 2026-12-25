@@ -85,7 +85,7 @@ class SetFieldMixin(Field):
         if path in bad_paths:
             path = "django_mysql.models." + self.__class__.__name__
 
-        args.insert(0, self.base_field)
+        args.insert(0, self.base_field.clone())
         kwargs["size"] = self.size
         return name, path, args, kwargs
 
