@@ -18,7 +18,7 @@ from django.db.models import (
     TimeField,
     Transform,
 )
-from django.db.models.expressions import BaseExpression, Combinable
+from django.db.models.expressions import BaseExpression
 from django.db.models.sql.compiler import SQLCompiler
 from django.utils.translation import gettext_lazy as _
 
@@ -57,12 +57,22 @@ SpecDict = dict[
 ]
 
 
-class DynamicField(Field):
-    if TYPE_CHECKING:
-        # Used by django-stubs' mypy plugin to type model attributes.
-        _pyi_private_set_type: dict[str, Any] | BaseExpression | Combinable
-        _pyi_private_get_type: dict[str, Any]
+if TYPE_CHECKING:
+    from typing_extensions import TypeVar
 
+    # django-stubs types model attributes from these defaults.
+    _ST_contra = TypeVar(
+        "_ST_contra", contravariant=True, default=dict[str, Any] | BaseExpression
+    )
+    _GT_co = TypeVar("_GT_co", covariant=True, default=dict[str, Any])
+
+    class _DynamicFieldBase(Field[_ST_contra, _GT_co]): ...
+
+else:
+    _DynamicFieldBase = Field
+
+
+class DynamicField(_DynamicFieldBase):
     empty_strings_allowed = False
     description = _("Mapping")
 
@@ -78,7 +88,7 @@ class DynamicField(Field):
             self.spec = {}
         else:
             self.spec = spec
-        super().__init__(*args, default=default, blank=blank, **kwargs)  # type: ignore[misc]
+        super().__init__(*args, default=default, blank=blank, **kwargs)
 
     def check(self, **kwargs: Any) -> list[checks.CheckMessage]:
         errors = super().check(**kwargs)
