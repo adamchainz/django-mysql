@@ -161,7 +161,7 @@ class QueryHintTests(TestCase):
                 Author.objects.filter(tutor=None)
                 .distinct()
                 .values("books__title")
-                .straight_join()  # type: ignore[attr-defined]
+                .straight_join()
             )
 
         assert cap.query.startswith("SELECT DISTINCT STRAIGHT_JOIN ")
@@ -336,9 +336,7 @@ class QueryHintTests(TestCase):
 
     def test_use_index_none(self):
         with CaptureLastQuery() as cap:
-            list(
-                Author.objects.values_list("name").distinct().use_index()  # type: ignore[attr-defined]
-            )
+            list(Author.objects.values_list("name").distinct().use_index())
         assert "USE INDEX () " in cap.query
         assert used_indexes(cap.query) == set()
 

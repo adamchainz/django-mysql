@@ -42,7 +42,7 @@ class EnumField(CharField):
         # maximum string length
         kwargs["max_length"] = int(2**32)
 
-        super().__init__(*args, choices=reformatted_choices, **kwargs)  # type: ignore[misc]
+        super().__init__(*args, choices=reformatted_choices, **kwargs)
 
     def deconstruct(self) -> DeconstructResult:
         name, path, args, kwargs = super().deconstruct()

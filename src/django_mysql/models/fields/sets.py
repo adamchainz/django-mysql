@@ -6,7 +6,7 @@ from django import forms
 from django.core import checks
 from django.db.backends.base.base import BaseDatabaseWrapper
 from django.db.models import CharField, Field, IntegerField, Model, TextField
-from django.db.models.expressions import BaseExpression, Combinable
+from django.db.models.expressions import BaseExpression
 from django.utils.translation import gettext_lazy as _
 
 from django_mysql.forms import SimpleSetField
@@ -15,8 +15,22 @@ from django_mysql.models.transforms import SetLength
 from django_mysql.typing import DeconstructResult
 from django_mysql.validators import SetMaxLengthValidator
 
+if TYPE_CHECKING:
+    from typing_extensions import TypeVar
 
-class SetFieldMixin(Field):
+    # django-stubs types model attributes from these defaults.
+    _ST_contra = TypeVar(
+        "_ST_contra", contravariant=True, default=set[Any] | str | BaseExpression
+    )
+    _GT_co = TypeVar("_GT_co", covariant=True, default=set[Any])
+
+    class _SetFieldBase(Field[_ST_contra, _GT_co]): ...
+
+else:
+    _SetFieldBase = Field
+
+
+class SetFieldMixin(_SetFieldBase):
     def __init__(
         self, base_field: Field, size: int | None = None, **kwargs: Any
     ) -> None:
@@ -147,11 +161,6 @@ class SetCharField(SetFieldMixin, CharField):
     A subclass of CharField for using MySQL's handy FIND_IN_SET function with.
     """
 
-    if TYPE_CHECKING:
-        # Used by django-stubs' mypy plugin to type model attributes.
-        _pyi_private_set_type: set[Any] | str | BaseExpression | Combinable  # type: ignore[assignment]
-        _pyi_private_get_type: set[Any]  # type: ignore[assignment]
-
     def check(self, **kwargs: Any) -> list[checks.CheckMessage]:
         errors = super().check(**kwargs)
 
@@ -188,10 +197,7 @@ class SetCharField(SetFieldMixin, CharField):
 
 
 class SetTextField(SetFieldMixin, TextField):
-    if TYPE_CHECKING:
-        # Used by django-stubs' mypy plugin to type model attributes.
-        _pyi_private_set_type: set[Any] | str | BaseExpression | Combinable  # type: ignore[assignment]
-        _pyi_private_get_type: set[Any]  # type: ignore[assignment]
+    pass
 
 
 SetCharField.register_lookup(SetContains)

@@ -137,35 +137,35 @@ class QuerySetMixin(models.QuerySet):
         """
         if "*/" in string:
             raise ValueError("Bad label - cannot be embedded in SQL comment")
-        return cast("_Q", self.extra(where=[f"/*QueryRewrite':label={string}*/1"]))
+        return self.extra(where=[f"/*QueryRewrite':label={string}*/1"])
 
     @requires_query_rewrite
     def straight_join(self: _Q) -> _Q:
-        return cast("_Q", self.extra(where=["/*QueryRewrite':STRAIGHT_JOIN*/1"]))
+        return self.extra(where=["/*QueryRewrite':STRAIGHT_JOIN*/1"])
 
     @requires_query_rewrite
     def sql_small_result(self: _Q) -> _Q:
-        return cast("_Q", self.extra(where=["/*QueryRewrite':SQL_SMALL_RESULT*/1"]))
+        return self.extra(where=["/*QueryRewrite':SQL_SMALL_RESULT*/1"])
 
     @requires_query_rewrite
     def sql_big_result(self: _Q) -> _Q:
-        return cast("_Q", self.extra(where=["/*QueryRewrite':SQL_BIG_RESULT*/1"]))
+        return self.extra(where=["/*QueryRewrite':SQL_BIG_RESULT*/1"])
 
     @requires_query_rewrite
     def sql_buffer_result(self: _Q) -> _Q:
-        return cast("_Q", self.extra(where=["/*QueryRewrite':SQL_BUFFER_RESULT*/1"]))
+        return self.extra(where=["/*QueryRewrite':SQL_BUFFER_RESULT*/1"])
 
     @requires_query_rewrite
     def sql_cache(self: _Q) -> _Q:
-        return cast("_Q", self.extra(where=["/*QueryRewrite':SQL_CACHE*/1"]))
+        return self.extra(where=["/*QueryRewrite':SQL_CACHE*/1"])
 
     @requires_query_rewrite
     def sql_no_cache(self: _Q) -> _Q:
-        return cast("_Q", self.extra(where=["/*QueryRewrite':SQL_NO_CACHE*/1"]))
+        return self.extra(where=["/*QueryRewrite':SQL_NO_CACHE*/1"])
 
     @requires_query_rewrite
     def sql_calc_found_rows(self: _Q) -> _Q:
-        qs = cast("_Q", self.extra(where=["/*QueryRewrite':SQL_CALC_FOUND_ROWS*/1"]))
+        qs = self.extra(where=["/*QueryRewrite':SQL_CALC_FOUND_ROWS*/1"])
         qs._found_rows = None
         return qs
 
@@ -260,7 +260,7 @@ class QuerySetMixin(models.QuerySet):
             indexes = "`" + "`,`".join(index_names) + "`"
 
         hint = f"/*QueryRewrite':index=`{table_name}` {hint} {for_bit}{indexes}*/1"
-        return cast("_Q", self.extra(where=[hint]))
+        return self.extra(where=[hint])
 
     # Features handled by extra classes/functions
 

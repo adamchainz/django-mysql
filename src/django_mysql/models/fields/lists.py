@@ -6,7 +6,7 @@ from django import forms
 from django.core import checks
 from django.db.backends.base.base import BaseDatabaseWrapper
 from django.db.models import CharField, Field, IntegerField, Lookup, Model, TextField
-from django.db.models.expressions import BaseExpression, Combinable
+from django.db.models.expressions import BaseExpression
 from django.db.models.sql.compiler import SQLCompiler
 from django.utils.translation import gettext_lazy as _
 
@@ -16,8 +16,22 @@ from django_mysql.models.transforms import SetLength
 from django_mysql.typing import DeconstructResult
 from django_mysql.validators import ListMaxLengthValidator
 
+if TYPE_CHECKING:
+    from typing_extensions import TypeVar
 
-class ListFieldMixin(Field):
+    # django-stubs types model attributes from these defaults.
+    _ST_contra = TypeVar(
+        "_ST_contra", contravariant=True, default=list[Any] | str | BaseExpression
+    )
+    _GT_co = TypeVar("_GT_co", covariant=True, default=list[Any])
+
+    class _ListFieldBase(Field[_ST_contra, _GT_co]): ...
+
+else:
+    _ListFieldBase = Field
+
+
+class ListFieldMixin(_ListFieldBase):
     def __init__(
         self, base_field: Field, size: int | None = None, **kwargs: Any
     ) -> None:
@@ -163,11 +177,6 @@ class ListCharField(ListFieldMixin, CharField):
     A subclass of CharField for using MySQL's handy FIND_IN_SET function with.
     """
 
-    if TYPE_CHECKING:
-        # Used by django-stubs' mypy plugin to type model attributes.
-        _pyi_private_set_type: list[Any] | str | BaseExpression | Combinable  # type: ignore[assignment]
-        _pyi_private_get_type: list[Any]  # type: ignore[assignment]
-
     def check(self, **kwargs: Any) -> list[checks.CheckMessage]:
         errors = super().check(**kwargs)
 
@@ -204,10 +213,7 @@ class ListCharField(ListFieldMixin, CharField):
 
 
 class ListTextField(ListFieldMixin, TextField):
-    if TYPE_CHECKING:
-        # Used by django-stubs' mypy plugin to type model attributes.
-        _pyi_private_set_type: list[Any] | str | BaseExpression | Combinable  # type: ignore[assignment]
-        _pyi_private_get_type: list[Any]  # type: ignore[assignment]
+    pass
 
 
 ListCharField.register_lookup(SetContains)
