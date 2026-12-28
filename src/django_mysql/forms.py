@@ -201,6 +201,7 @@ class SimpleSetField(forms.CharField):
                             params={"nth": i},
                         )
                     )
+                continue
 
             if value in values:
                 errors.append(
