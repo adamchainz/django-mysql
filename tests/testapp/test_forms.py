@@ -149,6 +149,36 @@ class TestSimpleSetField(SimpleTestCase):
             == "Item 1 in the set did not validate: Enter a whole number."
         )
 
+    def test_invalid_values_do_not_create_duplicates(self):
+        field = SimpleSetField(forms.IntegerField())
+        cases = [
+            ("0,bad,-12", [("item_n_invalid", {"nth": 2})]),
+            ("bad,0,-12", [("item_n_invalid", {"nth": 1})]),
+            (
+                "bad,worse",
+                [("item_n_invalid", {"nth": 1}), ("item_n_invalid", {"nth": 2})],
+            ),
+            (
+                "0,,bad,-900000000000,000",
+                [
+                    ("no_double_commas", None),
+                    ("item_n_invalid", {"nth": 3}),
+                    ("no_duplicates", {"item": "000"}),
+                ],
+            ),
+        ]
+        for value, expected in cases:
+            with self.subTest(value=value):
+                with pytest.raises(exceptions.ValidationError) as excinfo:
+                    field.clean(value)
+                assert [(e.code, e.params) for e in excinfo.value.error_list] == expected
+
+    def test_integer_round_trip(self):
+        field = SimpleSetField(forms.IntegerField())
+        values = {0, -900000000000, 5}
+        assert field.to_python(field.prepare_value(values)) == values
+        assert field.to_python("") == set()
+
     def test_to_python_duplicates_not_allowed(self):
         field = SimpleSetField(forms.IntegerField())
         with pytest.raises(exceptions.ValidationError) as excinfo:
